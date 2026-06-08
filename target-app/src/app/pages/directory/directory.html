@@ -1,0 +1,109 @@
+<div class="directory-page">
+  <header class="page-header">
+    <div class="header-text">
+      <h2 nz-typography>Directorio</h2>
+      <p class="subtitle">Todas las personas de la organización</p>
+    </div>
+    <span class="count">{{ filteredPeople().length }} personas</span>
+  </header>
+
+  <div class="filter-bar">
+    <nz-select
+      [ngModel]="selectedArea()"
+      (ngModelChange)="selectedArea.set($event)"
+      nzPlaceHolder="Filtrar por área"
+      nzAllowClear
+      style="width: 200px"
+    >
+      <nz-option [nzValue]="null" nzLabel="Todas"></nz-option>
+      @for (area of areas; track area) {
+        <nz-option [nzValue]="area" [nzLabel]="area"></nz-option>
+      }
+    </nz-select>
+  </div>
+
+  <nz-table
+    #table
+    [nzData]="filteredPeople()"
+    [nzShowPagination]="false"
+    [nzBordered]="false"
+    nzSize="middle"
+  >
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Área</th>
+        <th>Rol</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (person of table.data; track person.id) {
+        <tr (click)="selectPerson(person)" [class.selected-row]="selectedPerson()?.id === person.id">
+          <td class="name-cell">{{ person.name }}</td>
+          <td>
+            <nz-tag [nzColor]="areaColor(person.area)">{{ person.area }}</nz-tag>
+          </td>
+          <td>{{ person.role }}</td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+
+  <nz-drawer
+    [nzVisible]="drawerVisible()"
+    nzPlacement="right"
+    [nzWidth]="400"
+    [nzTitle]="selectedPerson()?.name"
+    [nzKeyboard]="true"
+    [nzContent]="drawerTpl"
+    (nzOnClose)="closePanel()"
+    (nzAfterClose)="afterClose()"
+  ></nz-drawer>
+</div>
+
+<ng-template #drawerTpl>
+  @if (selectedPerson(); as person) {
+    <div class="drawer-body">
+      <div class="drawer-avatar">
+        <nz-avatar [nzText]="initials(person.name)" nzSize="large" nzShape="circle"></nz-avatar>
+      </div>
+
+      <div class="drawer-fields">
+        <div class="drawer-field">
+          <span class="field-label">Área</span>
+          <span class="field-value">
+            <nz-tag [nzColor]="areaColor(person.area)">{{ person.area }}</nz-tag>
+          </span>
+        </div>
+
+        <div class="drawer-field">
+          <span class="field-label">Rol</span>
+          <span class="field-value">{{ person.role }}</span>
+        </div>
+
+        <div class="drawer-field">
+          <span class="field-label">Email</span>
+          <span class="field-value">
+            <a [href]="'mailto:' + person.email">{{ person.email }}</a>
+          </span>
+        </div>
+
+        <div class="drawer-field">
+          <span class="field-label">Fecha de ingreso</span>
+          <span class="field-value">
+            {{ person.hireDate | date : "d 'de' MMMM 'de' y" : '' : 'es-ES' }}
+          </span>
+        </div>
+
+        <div class="drawer-field">
+          <span class="field-label">Manager</span>
+          <span class="field-value">{{ person.manager || '—' }}</span>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <button nz-button (click)="closePanel()">Cerrar</button>
+      </div>
+    </div>
+  }
+</ng-template>
